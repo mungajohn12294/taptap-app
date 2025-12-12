@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TAPTAP - Complete Your Profile</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Poppins',sans-serif;}
+body, html{height:100%;width:100%;background:linear-gradient(135deg,#0f0f2b,#1a1a4b);color:#fff;padding:0;}
+a{text-decoration:none;color:#fff;}
+button{cursor:pointer;border:none;border-radius:12px;transition:0.3s;font-weight:600;}
+input, select, textarea{border-radius:12px;border:none;padding:14px 12px;width:100%;font-size:15px;background:rgba(255,255,255,0.05);color:#fff;margin-top:12px;}
+input::placeholder, textarea::placeholder{color:rgba(255,255,255,0.6);}
+label{position:absolute;top:12px;left:14px;color:rgba(255,255,255,0.6);font-size:14px;pointer-events:none;transition:0.2s;}
+input:focus + label, input:not(:placeholder-shown) + label,
+textarea:focus + label, textarea:not(:placeholder-shown) + label{
+    top:-10px;font-size:12px;color:#00aaff;
+}
+.container{max-width:600px;margin:50px auto;background:rgba(255,255,255,0.05);backdrop-filter:blur(16px);border-radius:24px;padding:40px;box-shadow:0 12px 40px rgba(0,0,0,0.6);}
+h2{text-align:center;margin-bottom:30px;font-size:28px;color:#fff;}
+.form-group{position:relative;margin-bottom:16px;}
+.submit-btn{width:100%;padding:16px;background:#00aaff;color:#fff;font-weight:700;margin-top:16px;font-size:16px;border-radius:14px;box-shadow:0 4px 12px rgba(0,170,255,0.4);}
+.submit-btn:hover{background:#0088cc;box-shadow:0 6px 18px rgba(0,136,204,0.6);}
+.alert{padding:12px;margin-top:12px;border-radius:12px;text-align:center;display:none;font-size:14px;}
+.alert.success{background:#00ffaa;color:#0f0f2b;}
+.alert.error{background:#ff4b4b;color:#fff;}
+/* Avatar preview */
+.avatar-container{text-align:center;margin-bottom:24px;}
+.avatar-container img{width:120px;height:120px;border-radius:50%;object-fit:cover;margin-bottom:12px;border:3px solid #00aaff;transition:0.3s;}
+.avatar-container img:hover{transform:scale(1.05);}
+.avatar-container input{margin-top:8px;}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Complete Your Profile</h2>
+
+  <div class="avatar-container">
+    <img id="avatarPreview" src="https://cdn-icons-png.flaticon.com/512/149/149071.png" alt="Avatar Preview">
+    <input type="file" id="avatarInput" accept="image/*">
+  </div>
+
+  <form id="profileForm">
+    <div class="form-group">
+      <input type="text" id="displayName" placeholder=" " required>
+      <label for="displayName">Full Name / Display Name</label>
+    </div>
+
+    <div class="form-group">
+      <input type="text" id="username" placeholder=" " required>
+      <label for="username">Username</label>
+    </div>
+
+    <div class="form-group">
+      <input type="tel" id="phone" placeholder=" ">
+      <label for="phone">Phone Number (optional)</label>
+    </div>
+
+    <div class="form-group">
+      <input type="date" id="dob" placeholder=" " required>
+      <label for="dob">Date of Birth</label>
+    </div>
+
+    <div class="form-group">
+      <select id="gender">
+        <option value="">Select Gender (optional)</option>
+        <option value="Male">Male</option>
+        <option value="Female">Female</option>
+        <option value="Other">Other</option>
+        <option value="Prefer not to say">Prefer not to say</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <input type="text" id="location" placeholder=" ">
+      <label for="location">Location (optional)</label>
+    </div>
+
+    <div class="form-group">
+      <input type="text" id="schooling" placeholder=" ">
+      <label for="schooling">Schooling / Education</label>
+    </div>
+
+    <div class="form-group">
+      <input type="text" id="job" placeholder=" ">
+      <label for="job">Job / Work</label>
+    </div>
+
+    <div class="form-group">
+      <textarea id="hobbies" placeholder=" " rows="2"></textarea>
+      <label for="hobbies">Hobbies / Interests</label>
+    </div>
+
+    <div class="form-group">
+      <textarea id="bio" placeholder=" " rows="2"></textarea>
+      <label for="bio">Ideas / Bio</label>
+    </div>
+
+    <div class="form-group">
+      <input type="text" id="favoriteColor" placeholder=" ">
+      <label for="favoriteColor">Favorite Color (optional)</label>
+    </div>
+
+    <div class="form-group">
+      <input type="text" id="languages" placeholder=" ">
+      <label for="languages">Languages Spoken (optional)</label>
+    </div>
+
+    <div class="form-group">
+      <input type="text" id="socialLinks" placeholder=" ">
+      <label for="socialLinks">Social Media Links (optional)</label>
+    </div>
+
+    <div class="form-group">
+      <input type="text" id="relationshipStatus" placeholder=" ">
+      <label for="relationshipStatus">Relationship Status (optional)</label>
+    </div>
+
+    <button type="submit" class="submit-btn">Save Profile</button>
+    <div class="alert" id="profileAlert"></div>
+  </form>
+</div>
+
+<!-- Firebase SDK -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
+
+/* ---------- TAPTAP Firebase Config ---------- */
+const firebaseConfig = {
+  apiKey: "AIzaSyB2mQNeygEwdWFCnHJnw9wlqHWKmXlfe38",
+  authDomain: "taptap-377d9.firebaseapp.com",
+  databaseURL: "https://taptap-377d9-default-rtdb.firebaseio.com",
+  projectId: "taptap-377d9",
+  storageBucket: "taptap-377d9.firebasestorage.app",
+  messagingSenderId: "146364410143",
+  appId: "1:146364410143:web:3ce902bdcaeb954091682a",
+  measurementId: "G-LRJ2TK7CDH"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+/* ---------- Avatar Preview (local only) ---------- */
+const avatarInput = document.getElementById('avatarInput');
+const avatarPreview = document.getElementById('avatarPreview');
+
+avatarInput.addEventListener('change', e=>{
+  const avatarFile = e.target.files[0];
+  if(avatarFile){
+    const reader = new FileReader();
+    reader.onload = ()=>{ avatarPreview.src = reader.result; }
+    reader.readAsDataURL(avatarFile);
+  }
+});
+
+/* ---------- Auth Check ---------- */
+onAuthStateChanged(auth, async user=>{
+  if(!user) window.location.href='index.html'; // redirect if not logged in
+
+  // Load existing profile data
+  const profileRef = doc(db,'users',user.uid);
+  const profileSnap = await getDoc(profileRef);
+  if(profileSnap.exists()){
+    const data = profileSnap.data();
+    for(const key in data){
+      if(document.getElementById(key)){
+        document.getElementById(key).value = data[key];
+      }
+    }
+  }
+});
+
+/* ---------- Calculate Age ---------- */
+function calculateAge(dob){
+  const birthDate = new Date(dob);
+  const diffMs = Date.now() - birthDate.getTime();
+  return Math.floor(diffMs / (1000*60*60*24*365.25));
+}
+
+/* ---------- Save Profile ---------- */
+const profileForm = document.getElementById('profileForm');
+const profileAlert = document.getElementById('profileAlert');
+
+profileForm.addEventListener('submit', async e=>{
+  e.preventDefault();
+  profileAlert.style.display='none';
+
+  const user = auth.currentUser;
+  if(!user){
+    profileAlert.textContent = 'User not logged in!';
+    profileAlert.className = 'alert error';
+    profileAlert.style.display='block';
+    return;
+  }
+
+  profileAlert.textContent = 'Saving profile...';
+  profileAlert.className = 'alert success';
+  profileAlert.style.display='block';
+
+  try{
+    const dob = document.getElementById('dob').value;
+    const age = dob ? calculateAge(dob) : null;
+
+    const profileData = {
+      displayName: document.getElementById('displayName').value.trim(),
+      username: document.getElementById('username').value.trim(),
+      phone: document.getElementById('phone').value.trim(),
+      dob,
+      age,
+      gender: document.getElementById('gender').value,
+      location: document.getElementById('location').value.trim(),
+      schooling: document.getElementById('schooling').value.trim(),
+      job: document.getElementById('job').value.trim(),
+      hobbies: document.getElementById('hobbies').value.trim(),
+      bio: document.getElementById('bio').value.trim(),
+      favoriteColor: document.getElementById('favoriteColor').value.trim(),
+      languages: document.getElementById('languages').value.trim(),
+      socialLinks: document.getElementById('socialLinks').value.trim(),
+      relationshipStatus: document.getElementById('relationshipStatus').value.trim()
+    };
+
+    await setDoc(doc(db,'users',user.uid), profileData);
+
+    profileAlert.textContent='Profile saved successfully!';
+    profileAlert.className='alert success';
+    profileAlert.style.display='block';
+
+    // Redirect to home page after 1 second
+    setTimeout(()=>{ window.location.href='home.html'; },1000);
+
+  } catch(error){
+    profileAlert.textContent = error.message;
+    profileAlert.className='alert error';
+    profileAlert.style.display='block';
+  }
+});
+</script>
+
+</body>
+</html>
