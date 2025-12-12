@@ -2,167 +2,278 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TAPTAP - Chatroom</title>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>Chatroom</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
-body,html{height:100%;width:100%;background:linear-gradient(135deg,#0f0f2b,#1a1a4b);color:#fff;display:flex;flex-direction:column;}
-header{display:flex;align-items:center;justify-content:space-between;padding:16px;background:rgba(15,15,43,0.9);backdrop-filter:blur(12px);}
-header h1{font-size:20px;color:#00aaff;}
-header button{background:none;border:none;color:#00aaff;font-size:24px;cursor:pointer;transition:0.3s;}
-header button:hover{color:#00ffaa;}
-#chatContainer{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column-reverse;}
-.message{display:flex;margin-bottom:12px;align-items:flex-end;}
-.message .avatar{width:40px;height:40px;border-radius:50%;object-fit:cover;margin-right:12px;}
-.message .bubble{padding:12px 16px;border-radius:16px;max-width:70%;backdrop-filter:blur(12px);position:relative;}
-.message.sent .bubble{background:#00ffaa;color:#0f0f2b;margin-left:auto;margin-right:0;border-bottom-right-radius:0;}
-.message.received .bubble{background:rgba(255,255,255,0.05);color:#fff;border-bottom-left-radius:0;}
-.message .timestamp{font-size:10px;color:rgba(255,255,255,0.5);position:absolute;bottom:-16px;right:8px;}
-#typingIndicator{padding:4px 16px;font-size:14px;color:#00ffaa;display:none;}
-#messageInputContainer{display:flex;padding:16px;background:rgba(15,15,43,0.95);backdrop-filter:blur(12px);}
-#messageInputContainer input{flex:1;padding:12px 16px;border-radius:24px;border:none;background:rgba(255,255,255,0.1);color:#fff;margin-right:12px;}
-#messageInputContainer input::placeholder{color:rgba(255,255,255,0.6);}
-#messageInputContainer button{padding:12px 16px;border-radius:24px;background:#00ffaa;color:#0f0f2b;border:none;font-weight:600;cursor:pointer;transition:0.3s;}
-#messageInputContainer button:hover{opacity:0.85;}
+    body{
+        font-family: Arial;
+        background:#f4f4f4;
+        margin:0;
+        padding:0;
+    }
+
+    .header{
+        background:#0066ff;
+        padding:12px;
+        color:white;
+        font-size:18px;
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+    }
+
+    .online-status{
+        font-size:12px;
+        opacity:.8;
+    }
+
+    #chatBox{
+        height:75vh;
+        overflow-y:auto;
+        padding:10px;
+        background:white;
+    }
+
+    .msg{
+        max-width:70%;
+        padding:10px;
+        margin:6px 0;
+        border-radius:10px;
+        position:relative;
+        font-size:14px;
+    }
+
+    .me{
+        background:#d1ffe0;
+        align-self:flex-end;
+        margin-left:auto;
+    }
+
+    .them{
+        background:#e4e4e4;
+        margin-right:auto;
+    }
+
+    .time{
+        font-size:10px;
+        opacity:.5;
+        margin-top:3px;
+    }
+
+    .reaction{
+        font-size:14px;
+        padding-top:3px;
+    }
+
+    #inputArea{
+        display:flex;
+        padding:10px;
+        background:white;
+        gap:10px;
+    }
+
+    #message{
+        flex:1;
+        padding:10px;
+        border-radius:6px;
+        border:1px solid #bbb;
+    }
+
+    #sendBtn{
+        padding:10px 14px;
+        background:#0066ff;
+        color:white;
+        border:none;
+        border-radius:6px;
+    }
+
+    #typingIndicator{
+        font-size:12px;
+        opacity:.7;
+        padding-left:10px;
+        height:15px;
+    }
+
+    .react-btn{
+        font-size:16px;
+        cursor:pointer;
+        margin-left:4px;
+    }
 </style>
 </head>
 <body>
 
-<header>
-  <button id="backBtn">&#8592;</button>
-  <h1 id="chatWith">Chat</h1>
-</header>
-
-<div id="chatContainer"></div>
-<div id="typingIndicator">Typing...</div>
-
-<div id="messageInputContainer">
-  <input type="text" id="messageInput" placeholder="Type a message...">
-  <button id="sendBtn">Send</button>
+<div class="header">
+    <div id="chatUserName">Chatroom</div>
+    <div class="online-status" id="onlineStatus">• Offline</div>
 </div>
 
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
-import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
-import { getFirestore, doc, collection, addDoc, onSnapshot, serverTimestamp, query, orderBy, setDoc, updateDoc } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
+<div id="typingIndicator"></div>
 
-/* ---------- Firebase Config ---------- */
+<div id="chatBox"></div>
+
+<div id="inputArea">
+    <input type="text" id="message" placeholder="Type message...">
+    <button id="sendBtn">Send</button>
+</div>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.5.2/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.5.2/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.5.2/firebase-firestore.js"></script>
+
+<script>
+/* -------------------------
+   FIREBASE SETUP
+--------------------------- */
 const firebaseConfig = {
-  apiKey: "AIzaSyB2mQNeygEwdWFCnHJnw9wlqHWKmXlfe38",
-  authDomain: "taptap-377d9.firebaseapp.com",
-  databaseURL: "https://taptap-377d9-default-rtdb.firebaseio.com",
-  projectId: "taptap-377d9",
-  storageBucket: "taptap-377d9.firebasestorage.app",
-  messagingSenderId: "146364410143",
-  appId: "1:146364410143:web:3ce902bdcaeb954091682a",
-  measurementId: "G-LRJ2TK7CDH"
+    apiKey: "YOUR-API-KEY",
+    authDomain: "YOUR.firebaseapp.com",
+    projectId: "YOUR-PROJECT-ID",
+    storageBucket: "YOUR.appspot.com",
+    messagingSenderId: "SENDER-ID",
+    appId: "APP-ID"
 };
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
 
-let currentUser = null;
-let targetUserId = new URLSearchParams(window.location.search).get('userId');
-let targetUserData = null;
-let typingTimeout;
+/* -------------------------
+   GLOBAL VARIABLES
+--------------------------- */
+const chatBox = document.getElementById("chatBox");
+const messageInput = document.getElementById("message");
+const typingIndicator = document.getElementById("typingIndicator");
+const onlineStatus = document.getElementById("onlineStatus");
 
-onAuthStateChanged(auth, async user => {
-  if(!user) window.location.href='index.html';
-  currentUser = user;
+// GET CHAT PARTNER ID FROM URL
+const urlParams = new URLSearchParams(window.location.search);
+const friendId = urlParams.get("id");
 
-  // Get target user data
-  const targetSnap = await doc(db,'users',targetUserId).get();
-  targetUserData = (await import('https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js')).docSnapData;
-  const targetSnapDoc = await (await getFirestore(db)).doc(db,'users',targetUserId).get()
-  const targetSnapData = (await targetSnapDoc).data()
-  document.getElementById('chatWith').innerText = targetSnapData.displayName || 'Chat';
-
-  loadMessages();
-  listenTyping();
+// Your own ID
+let me = "";
+auth.onAuthStateChanged(user=>{
+    me = user.uid;
+    loadChat();
+    trackTyping();
 });
 
-// Back button
-document.getElementById('backBtn').addEventListener('click', ()=>window.location.href='chatlist.html');
-
-/* ---------- Send Message ---------- */
-const messageInput = document.getElementById('messageInput');
-
-document.getElementById('sendBtn').addEventListener('click', async ()=>{
-  const text = messageInput.value.trim();
-  if(!text) return;
-
-  const chatId = [currentUser.uid,targetUserId].sort().join('_');
-  await addDoc(collection(db,'chatrooms',chatId,'messages'),{
-    senderId: currentUser.uid,
-    receiverId: targetUserId,
-    message: text,
-    timestamp: serverTimestamp()
-  });
-
-  // Clear input
-  messageInput.value='';
-  updateTyping(false);
-});
-
-/* ---------- Typing indicator ---------- */
-messageInput.addEventListener('input', ()=>{
-  updateTyping(true);
-  clearTimeout(typingTimeout);
-  typingTimeout = setTimeout(()=>updateTyping(false),1500);
-});
-
-async function updateTyping(isTyping){
-  const chatId = [currentUser.uid,targetUserId].sort().join('_');
-  const typingRef = doc(db,'chatrooms',chatId,'typing',currentUser.uid);
-  await setDoc(typingRef,{typing:isTyping});
-}
-
-function listenTyping(){
-  const chatId = [currentUser.uid,targetUserId].sort().join('_');
-  const typingRef = collection(db,'chatrooms',chatId,'typing');
-  onSnapshot(typingRef,snapshot=>{
-    let typingUsers = [];
-    snapshot.forEach(docSnap=>{
-      if(docSnap.id!==currentUser.uid && docSnap.data().typing) typingUsers.push(docSnap.id);
+/* -------------------------
+   LOAD CHAT MESSAGES
+--------------------------- */
+function loadChat(){
+    db.collection("users").doc(friendId).get().then(doc=>{
+        document.getElementById("chatUserName").innerText = doc.data().name;
     });
-    document.getElementById('typingIndicator').style.display = typingUsers.length?'block':'none';
-  });
-}
 
-/* ---------- Load Messages Real-time with timestamps and notifications ---------- */
-async function loadMessages(){
-  const chatId = [currentUser.uid,targetUserId].sort().join('_');
-  const messagesRef = collection(db,'chatrooms',chatId,'messages');
-  const q = query(messagesRef, orderBy('timestamp','desc'));
-
-  onSnapshot(q, snapshot=>{
-    const container = document.getElementById('chatContainer');
-    container.innerHTML='';
-    snapshot.forEach(docSnap=>{
-      const msg = docSnap.data();
-      const div = document.createElement('div');
-      div.className = 'message ' + (msg.senderId===currentUser.uid?'sent':'received');
-
-      const timestamp = msg.timestamp ? new Date(msg.timestamp.seconds*1000).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : '';
-
-      div.innerHTML = `
-        ${msg.senderId!==currentUser.uid?`<img src="${targetUserData.avatarBase64 || 'https://cdn-icons-png.flaticon.com/512/149/149071.png'}" class="avatar">`:''}
-        <div class="bubble">${msg.message}<div class="timestamp">${timestamp}</div></div>
-      `;
-      container.appendChild(div);
-
-      // Push notification if message is from other user
-      if(Notification.permission === "granted" && msg.senderId!==currentUser.uid){
-        new Notification(`New message from ${targetUserData.displayName || 'Friend'}`, {body: msg.message});
-      }
+    // ONLINE INDICATOR
+    db.collection("presence").doc(friendId).onSnapshot(snap=>{
+        if(snap.exists && snap.data().online){
+            onlineStatus.innerHTML = "• Online";
+            onlineStatus.style.color = "lightgreen";
+        } else {
+            onlineStatus.innerHTML = "• Offline";
+            onlineStatus.style.color = "red";
+        }
     });
-  });
+
+    // MESSAGES
+    db.collection("messages")
+    .where("users","in",[
+        [me, friendId], 
+        [friendId, me]
+    ])
+    .orderBy("timestamp")
+    .onSnapshot(snapshot=>{
+        chatBox.innerHTML = "";
+        snapshot.forEach(doc=>{
+            let m = doc.data();
+            displayMessage(doc.id, m);
+        });
+        chatBox.scrollTop = chatBox.scrollHeight;
+    });
 }
 
-// Request notification permission
-if(Notification.permission !== "granted") Notification.requestPermission();
+/* -------------------------
+   DISPLAY MESSAGE
+--------------------------- */
+function displayMessage(id, m){
+    const div = document.createElement("div");
+    div.classList.add("msg");
+    div.classList.add(m.sender === me ? "me" : "them");
+
+    const time = new Date(m.timestamp?.toDate()).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+
+    div.innerHTML = `
+        ${m.text}
+        <div class="reaction">${m.reaction || ""}</div>
+        <div class="time">${time}</div>
+        <div>
+            <span class="react-btn" onclick="react('${id}','❤️')">❤️</span>
+            <span class="react-btn" onclick="react('${id}','😂')">😂</span>
+            <span class="react-btn" onclick="react('${id}','😲')">😲</span>
+        </div>
+    `;
+    chatBox.appendChild(div);
+}
+
+/* -------------------------
+   SEND MESSAGE
+--------------------------- */
+document.getElementById("sendBtn").onclick = send;
+
+function send(){
+    if(messageInput.value.trim() === "") return;
+
+    db.collection("messages").add({
+        text: messageInput.value,
+        sender: me,
+        receiver: friendId,
+        users:[me, friendId],
+        reaction:"",
+        timestamp: new Date()
+    });
+
+    messageInput.value = "";
+    setTyping(false);
+}
+
+/* -------------------------
+   REACTIONS TO MESSAGES
+--------------------------- */
+function react(id, emoji){
+    db.collection("messages").doc(id).update({
+        reaction: emoji
+    });
+}
+
+/* -------------------------
+   TYPING INDICATOR
+--------------------------- */
+let typingTimeout = null;
+
+messageInput.addEventListener("input", ()=>{
+    setTyping(true);
+    clearTimeout(typingTimeout);
+    typingTimeout = setTimeout(()=> setTyping(false), 1500);
+});
+
+function setTyping(state){
+    db.collection("typing").doc(me).set({
+        to: friendId,
+        typing: state
+    });
+}
+
+function trackTyping(){
+    db.collection("typing").doc(friendId).onSnapshot(snap=>{
+        if(snap.exists && snap.data().typing && snap.data().to === me){
+            typingIndicator.innerText = "Typing...";
+        } else {
+            typingIndicator.innerText = "";
+        }
+    });
+}
 </script>
 
 </body>

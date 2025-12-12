@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>TAPTAP – Notifications</title>
+<style>
+body{
+  margin:0;
+  background:#0d0d26;
+  font-family:'Poppins',sans-serif;
+  color:white;
+}
+header{
+  background:#14143d;
+  padding:15px;
+  font-size:22px;
+  font-weight:600;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.card{
+  background:rgba(255,255,255,0.05);
+  margin:15px;
+  padding:15px;
+  border-radius:14px;
+  backdrop-filter:blur(8px);
+}
+.time{
+  font-size:12px;
+  opacity:0.6;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <span>🔔 Notifications</span>
+  <button onclick="window.location.href='home.html'" style="background:none;border:none;color:white;font-size:22px;">⟵</button>
+</header>
+
+<div id="notifList"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+import { getAuth } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
+import { getFirestore, collection, query, where, orderBy, onSnapshot } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyB2mQNeygEwdWFCnHJnw9wlqHWKmXlfe38",
+  authDomain: "taptap-377d9.firebaseapp.com",
+  projectId: "taptap-377d9"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+auth.onAuthStateChanged(user=>{
+  if(!user) return location.href="index.html";
+
+  const q = query(
+    collection(db,"notifications"),
+    where("to","==",user.uid),
+    orderBy("time","desc")
+  );
+
+  onSnapshot(q, snap=>{
+    const box = document.getElementById("notifList");
+    box.innerHTML="";
+
+    snap.forEach(doc=>{
+      const d = doc.data();
+      box.innerHTML += `
+        <div class="card">
+          <p>${d.message}</p>
+          <p class="time">${new Date(d.time.seconds*1000).toLocaleString()}</p>
+        </div>
+      `;
+    });
+  });
+});
+</script>
+
+</body>
+</html>

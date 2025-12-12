@@ -7,70 +7,76 @@
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
-body,html{height:100%;width:100%;background:linear-gradient(135deg,#0f0f2b,#1a1a4b);color:#fff;display:flex;flex-direction:column;}
-.container{flex:1;overflow-y:auto;padding:20px;}
-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+body,html{height:100%;width:100%;background:linear-gradient(135deg,#0f0f2b,#1a1a4b);color:#fff;display:flex;flex-direction:column;overflow:hidden;}
+header{display:flex;align-items:center;justify-content:space-between;padding:16px;background:rgba(15,15,43,0.9);backdrop-filter:blur(12px);}
 header h1{font-size:24px;color:#00aaff;}
-.user-card{display:flex;align-items:center;background:rgba(255,255,255,0.05);padding:16px;border-radius:16px;backdrop-filter:blur(12px);margin-bottom:16px;}
-.user-card img{width:60px;height:60px;border-radius:50%;object-fit:cover;border:2px solid #00aaff;margin-right:16px;}
-.user-card div{flex:1;}
-.user-card div h3{font-size:18px;color:#00aaff;margin-bottom:4px;}
-.user-card div p{font-size:14px;color:rgba(255,255,255,0.8);}
-button{cursor:pointer;border:none;border-radius:12px;transition:0.3s;font-weight:600;}
-button:hover{opacity:0.85;}
-button.send{background:#00aaff;color:#fff;padding:8px 16px;margin-left:10px;}
-button.cancel{background:#ff4b4b;color:#fff;padding:8px 16px;margin-left:10px;}
-.bottom-nav{position:fixed;bottom:0;left:0;width:100%;height:70px;background:rgba(15,15,43,0.95);backdrop-filter:blur(12px);display:flex;justify-content:space-around;align-items:center;box-shadow:0 -4px 12px rgba(0,0,0,0.4);}
-.bottom-nav button{background:none;color:#fff;font-size:14px;display:flex;flex-direction:column;align-items:center;}
-.bottom-nav button svg{margin-bottom:4px;width:24px;height:24px;fill:#00aaff;transition:0.3s;}
-.bottom-nav button.active svg{fill:#00ffaa;}
-.alert{padding:12px;margin:12px 0;border-radius:12px;text-align:center;display:none;font-size:14px;}
-.alert.success{background:#00ffaa;color:#0f0f2b;}
-.alert.error{background:#ff4b4b;color:#fff;}
+header button{background:none;border:none;color:#00ffaa;font-size:28px;cursor:pointer;transition:0.3s;}
+header button:hover{color:#00fff0;}
+
+.container{flex:1;overflow-y:auto;padding:16px;}
+.card{background:rgba(255,255,255,0.06);padding:16px;border-radius:16px;margin-bottom:16px;backdrop-filter:blur(12px);}
+.card h3{color:#00aaff;margin-bottom:6px;}
+.card p{color:rgba(255,255,255,0.85);}
+
+button.action-btn{
+  background:#00ffaa;
+  border:none;
+  padding:10px 14px;
+  border-radius:14px;
+  color:#0f0f2b;
+  font-weight:600;
+  cursor:pointer;
+  margin-top:8px;
+}
+button.action-btn:hover{opacity:0.85;}
+
 </style>
 </head>
 <body>
 
+<header>
+  <h1>Friends</h1>
+
+  <!-- CHATLIST ICON -->
+  <button onclick="window.location.href='chatlist.html'">
+    <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="#00ffaa" viewBox="0 0 24 24">
+      <path d="M20 2H4a2 2 0 0 0-2 2v14l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/>
+    </svg>
+  </button>
+</header>
+
 <div class="container">
-  <header>
-    <h1>Friends</h1>
-    <button id="logoutBtn">Logout</button>
-  </header>
 
-  <!-- Incoming Friend Requests -->
-  <div id="requestsContainer"></div>
+  <!-- INSIGHTS -->
+  <div id="insightsBox" class="card">
+    <h3>Insights</h3>
+    <p>Loading...</p>
+  </div>
 
-  <!-- All Users List -->
-  <div id="usersContainer"></div>
+  <!-- RECEIVED REQUESTS -->
+  <div id="requestsBox" class="card">
+    <h3>Friend Requests</h3>
+    <p>Loading...</p>
+  </div>
+
+  <!-- ALL USERS -->
+  <div id="friendsContainer" class="card">
+    <h3>All Users</h3>
+    <p>Loading users...</p>
+  </div>
+
 </div>
 
-<!-- Bottom Navigation -->
-<div class="bottom-nav">
-  <button id="navFriends" class="active">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
-    Friends
-  </button>
-  <button id="navChat">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 2H4a2 2 0 0 0-2 2v14l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/></svg>
-    Chat
-  </button>
-  <button id="navNotifications">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 22c1.1 0 1.99-.9 1.99-2H10c0 1.1.89 2 2 2zm6-6V10c0-3.07-1.63-5.64-4.5-6.32V3.5c0-.83-.67-1.5-1.5-1.5S10.5 2.67 10.5 3.5v.18C7.63 4.36 6 6.92 6 10v6l-2 2v1h16v-1l-2-2z"/></svg>
-    Notifications
-  </button>
-  <button id="navSettings">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19.43 12.98c.04-.32.07-.65.07-.98s-.03-.66-.07-.98l2.11-1.65a.5.5 0 0 0 .11-.63l-2-3.46a.5.5 0 0 0-.61-.22l-2.49 1a6.959 6.959 0 0 0-1.7-.98l-.38-2.65A.5.5 0 0 0 14 2h-4a.5.5 0 0 0-.49.42l-.38 2.65c-.63.25-1.22.59-1.7.98l-2.49-1a.5.5 0 0 0-.61.22l-2 3.46c-.14.25-.08.57.11.63l2.11 1.65c-.04.32-.07.65-.07.98s.03.66.07.98L2.2 14.63a.5.5 0 0 0-.11.63l2 3.46c.14.25.44.34.61.22l2.49-1c.48.39 1.07.72 1.7.98l.38 2.65c.05.28.27.49.49.49h4c.28 0 .5-.21.5-.49l.38-2.65c.63-.25 1.22-.59 1.7-.98l2.49 1c.18.12.47.03.61-.22l2-3.46a.5.5 0 0 0-.11-.63l-2.11-1.65zM12 15.5c-1.93 0-3.5-1.57-3.5-3.5S10.07 8.5 12 8.5s3.5 1.57 3.5 3.5-1.57 3.5-3.5 3.5z"/></svg>
-    Settings
-  </button>
-</div>
-
-<!-- Firebase SDK -->
 <script type="module">
+/* ---- Firebase Imports ---- */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
-import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
-import { getFirestore, doc, setDoc, getDoc, collection, getDocs, updateDoc, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
+import {
+  getFirestore, collection, addDoc, getDocs, doc, updateDoc,
+  query, where
+} from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
 
-/* ---------- Firebase Config ---------- */
+/* ---- Firebase Config ---- */
 const firebaseConfig = {
   apiKey: "AIzaSyB2mQNeygEwdWFCnHJnw9wlqHWKmXlfe38",
   authDomain: "taptap-377d9.firebaseapp.com",
@@ -86,113 +92,207 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
+/* ---- Current User ---- */
 let currentUser = null;
-let currentUserData = null;
-
-onAuthStateChanged(auth, async user=>{
-  if(!user) window.location.href='index.html';
+onAuthStateChanged(auth, user => {
+  if (!user) window.location.href = "index.html";
   currentUser = user;
 
-  const profileSnap = await getDoc(doc(db,'users',user.uid));
-  if(profileSnap.exists()) currentUserData = profileSnap.data();
-
   loadUsers();
-  loadFriendRequests();
+  loadIncomingRequests();
+  loadInsights();
 });
 
-/* ---------- Logout ---------- */
-document.getElementById('logoutBtn').addEventListener('click', ()=>{
-  signOut(auth).then(()=>window.location.href='index.html');
-});
+/* ------------------------------
+   FETCH ALL USERS
+------------------------------ */
+async function loadUsers() {
+  const usersRef = collection(db, "users");
+  const snap = await getDocs(usersRef);
 
-/* ---------- Load All Users ---------- */
-async function loadUsers(){
-  const usersContainer = document.getElementById('usersContainer');
-  usersContainer.innerHTML='';
-  const usersSnap = await getDocs(collection(db,'users'));
-  usersSnap.forEach(docSnap=>{
-    const user = docSnap.data();
-    if(docSnap.id === currentUser.uid) return; // Skip self
+  const container = document.getElementById("friendsContainer");
+  container.innerHTML = "<h3>All Users</h3>";
 
-    const card = document.createElement('div');
-    card.className='user-card';
-    card.innerHTML=`
-      <img src="${user.avatarBase64 || 'https://cdn-icons-png.flaticon.com/512/149/149071.png'}">
-      <div>
-        <h3>${user.displayName}</h3>
-        <p>@${user.username || 'user'}</p>
-      </div>
-      <button class="send" data-id="${docSnap.id}">Follow</button>
+  snap.forEach(docSnap => {
+    if (docSnap.id === currentUser.uid) return;
+
+    const data = docSnap.data();
+
+    const div = document.createElement("div");
+    div.className = "card";
+
+    div.innerHTML = `
+        <h3>${data.username || "User"}</h3>
+        <p>Followers: ${data.followers || 0}</p>
+        <p>Following: ${data.following || 0}</p>
+
+        <button class="action-btn followBtn" data-id="${docSnap.id}">
+            Follow
+        </button>
+
+        <button class="action-btn requestBtn" data-id="${docSnap.id}">
+            Send Friend Request
+        </button>
     `;
-    usersContainer.appendChild(card);
+
+    container.appendChild(div);
   });
 
-  // Add click events for follow buttons
-  document.querySelectorAll('button.send').forEach(btn=>{
-    btn.addEventListener('click', async e=>{
-      const targetId = e.target.dataset.id;
-      // Add current user to target's friendRequests
-      const targetRef = doc(db,'users',targetId);
-      await updateDoc(targetRef,{ friendRequests: arrayUnion(currentUser.uid) });
-      alert('Friend request sent!');
-    });
+  enableFollowButtons();
+  enableRequestButtons();
+}
+
+/* ------------------------------
+   FOLLOW USER
+------------------------------ */
+function enableFollowButtons() {
+  document.querySelectorAll(".followBtn").forEach(btn => {
+    btn.onclick = async () => {
+      const targetId = btn.dataset.id;
+
+      await addDoc(collection(db, "follows"), {
+        follower: currentUser.uid,
+        following: targetId
+      });
+
+      alert("You are now following this user!");
+      loadInsights();
+      loadUsers();
+    };
   });
 }
 
-/* ---------- Load Incoming Friend Requests ---------- */
-async function loadFriendRequests(){
-  const requestsContainer = document.getElementById('requestsContainer');
-  requestsContainer.innerHTML='';
-  if(!currentUserData.friendRequests) return;
+/* ------------------------------
+   SEND FRIEND REQUEST
+------------------------------ */
+function enableRequestButtons() {
+  document.querySelectorAll(".requestBtn").forEach(btn => {
+    btn.onclick = async () => {
+      const targetId = btn.dataset.id;
 
-  for(const requesterId of currentUserData.friendRequests || []){
-    const requesterSnap = await getDoc(doc(db,'users',requesterId));
-    if(!requesterSnap.exists()) continue;
-    const user = requesterSnap.data();
+      await addDoc(collection(db, "friendRequests"), {
+        from: currentUser.uid,
+        to: targetId,
+        status: "pending",
+        timestamp: new Date()
+      });
 
-    const card = document.createElement('div');
-    card.className='user-card';
-    card.innerHTML=`
-      <img src="${user.avatarBase64 || 'https://cdn-icons-png.flaticon.com/512/149/149071.png'}">
-      <div>
-        <h3>${user.displayName}</h3>
-        <p>@${user.username || 'user'}</p>
-      </div>
-      <button class="send" data-id="${requesterId}">Accept</button>
-      <button class="cancel" data-id="${requesterId}">Reject</button>
-    `;
-    requestsContainer.appendChild(card);
+      alert("Friend request sent!");
+      loadIncomingRequests();
+    };
+  });
+}
+
+/* ------------------------------
+   LOAD INCOMING REQUESTS
+------------------------------ */
+async function loadIncomingRequests() {
+  const q1 = query(
+    collection(db, "friendRequests"),
+    where("to", "==", currentUser.uid)
+  );
+
+  const snap = await getDocs(q1);
+
+  const box = document.getElementById("requestsBox");
+  box.innerHTML = "<h3>Friend Requests</h3>";
+
+  if (snap.empty) {
+    box.innerHTML += "<p>No incoming requests.</p>";
+    return;
   }
 
-  // Accept/Reject events
-  document.querySelectorAll('button.send').forEach(btn=>{
-    btn.addEventListener('click', async e=>{
-      const id = e.target.dataset.id;
-      const currentRef = doc(db,'users',currentUser.uid);
-      const targetRef = doc(db,'users',id);
+  snap.forEach(docSnap => {
+    const r = docSnap.data();
 
-      // Remove from friendRequests
-      await updateDoc(currentRef,{ friendRequests: arrayRemove(id) });
-      // Add each other as followers/following
-      await updateDoc(currentRef,{ following: arrayUnion(id) });
-      await updateDoc(targetRef,{ followers: arrayUnion(currentUser.uid) });
+    const card = document.createElement("div");
+    card.className = "card";
 
-      alert('Friend request accepted!');
-      loadFriendRequests();
-      loadUsers();
-    });
+    card.innerHTML = `
+      <p>Request from: ${r.from}</p>
+
+      <button class="action-btn acceptBtn" data-id="${docSnap.id}">
+        Accept
+      </button>
+
+      <button class="action-btn rejectBtn" data-id="${docSnap.id}">
+        Reject
+      </button>
+    `;
+
+    box.appendChild(card);
   });
 
-  document.querySelectorAll('button.cancel').forEach(btn=>{
-    btn.addEventListener('click', async e=>{
-      const id = e.target.dataset.id;
-      const currentRef = doc(db,'users',currentUser.uid);
-      await updateDoc(currentRef,{ friendRequests: arrayRemove(id) });
-      alert('Friend request rejected!');
-      loadFriendRequests();
-    });
+  enableRequestActions();
+}
+
+/* ------------------------------
+   ACCEPT / REJECT REQUEST
+------------------------------ */
+function enableRequestActions() {
+  document.querySelectorAll(".acceptBtn").forEach(btn => {
+    btn.onclick = async () => {
+      const id = btn.dataset.id;
+
+      await updateDoc(doc(db, "friendRequests", id), {
+        status: "accepted"
+      });
+
+      alert("Friend request accepted!");
+      loadIncomingRequests();
+      loadInsights();
+    };
+  });
+
+  document.querySelectorAll(".rejectBtn").forEach(btn => {
+    btn.onclick = async () => {
+      const id = btn.dataset.id;
+
+      await updateDoc(doc(db, "friendRequests", id), {
+        status: "rejected"
+      });
+
+      alert("Request rejected.");
+      loadIncomingRequests();
+    };
   });
 }
+
+/* ------------------------------
+   INSIGHTS
+------------------------------ */
+async function loadInsights() {
+
+  // Followers count
+  const followersQ = query(
+    collection(db, "follows"),
+    where("following", "==", currentUser.uid)
+  );
+  const followersSnap = await getDocs(followersQ);
+
+  // Following count
+  const followingQ = query(
+    collection(db, "follows"),
+    where("follower", "==", currentUser.uid)
+  );
+  const followingSnap = await getDocs(followingQ);
+
+  // Requests count
+  const reqQ = query(
+    collection(db, "friendRequests"),
+    where("to", "==", currentUser.uid)
+  );
+  const reqSnap = await getDocs(reqQ);
+
+
+  document.getElementById("insightsBox").innerHTML = `
+    <h3>Insights</h3>
+    <p>Followers: ${followersSnap.size}</p>
+    <p>Following: ${followingSnap.size}</p>
+    <p>Friend Requests Received: ${reqSnap.size}</p>
+  `;
+}
+
 </script>
 
 </body>

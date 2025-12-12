@@ -13,11 +13,9 @@ header h1{font-size:24px;color:#00aaff;}
 header button{background:none;border:none;color:#00ffaa;font-size:28px;cursor:pointer;transition:0.3s;}
 header button:hover{color:#00fff0;}
 .container{flex:1;overflow-y:auto;padding:16px;scroll-behavior:smooth;}
-.tab{display:none;}
-.tab.active{display:block;}
-.post-card, .friend-card, .notification-card{background:rgba(255,255,255,0.05);padding:16px;border-radius:16px;margin-bottom:16px;backdrop-filter:blur(12px);}
+.post-card{background:rgba(255,255,255,0.05);padding:16px;border-radius:16px;margin-bottom:16px;backdrop-filter:blur(12px);}
 .post-card h3{color:#00aaff;margin-bottom:4px;}
-.post-card p, .friend-card p, .notification-card p{color:rgba(255,255,255,0.85);}
+.post-card p{color:rgba(255,255,255,0.85);}
 #newPostContainer{margin-bottom:16px;}
 #newPostContainer textarea{width:100%;border:none;border-radius:16px;padding:12px;background:rgba(255,255,255,0.1);color:#fff;resize:none;}
 #newPostContainer button{margin-top:8px;padding:10px 16px;background:#00ffaa;color:#0f0f2b;border:none;border-radius:16px;font-weight:600;cursor:pointer;transition:0.3s;}
@@ -33,17 +31,15 @@ header button:hover{color:#00fff0;}
 <header>
   <h1>TAPTAP</h1>
   <button id="chatListBtn" title="Chat List" style="position:relative;">
-    <!-- Chat Icon SVG -->
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#00aaff" width="28" height="28">
+    <!-- Chat Icon -->
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#00aaff" width="32" height="32">
       <path d="M20 2H4a2 2 0 0 0-2 2v14l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/>
     </svg>
-    <!-- Optional notification dot -->
-    <span id="chatNotifDot" style="position:absolute;top:0;right:0;width:10px;height:10px;background:#ff3b3b;border-radius:50%;display:none;"></span>
   </button>
 </header>
 <div class="container">
-  <!-- Posts Tab -->
-  <div id="tabPosts" class="tab active">
+  <!-- Posts -->
+  <div id="tabPosts">
     <div id="newPostContainer">
       <textarea id="postInput" rows="3" placeholder="What's on your mind?"></textarea>
       <button id="postBtn">Post</button>
@@ -55,100 +51,23 @@ header button:hover{color:#00fff0;}
       </div>
     </div>
   </div>
-
-  <!-- Friends Tab -->
-  <div id="tabFriends" class="tab">
-    <div id="friendsContainer">
-      <div class="friend-card">
-        <h3>Friend Requests</h3>
-        <p>No new requests yet.</p>
-      </div>
-      <div class="friend-card">
-        <h3>Following</h3>
-        <p>You are not following anyone yet.</p>
-      </div>
-    </div>
-  </div>
-
-  <!-- Notifications Tab -->
-  <div id="tabNotifications" class="tab">
-    <div id="notificationsContainer">
-      <div class="notification-card">
-        <p>No notifications yet.</p>
-      </div>
-    </div>
-  </div>
-
-  <!-- Settings Tab -->
-  <div id="tabSettings" class="tab">
-    <div id="settingsContainer">
-      <div class="notification-card">
-        <h3>Settings</h3>
-        <p>Manage your account and preferences here.</p>
-      </div>
-    </div>
-  </div>
 </div>
 
-
-
-<!-- Settings Tab -->
-<div id="tabSettings" class="tab">
-  <div id="settingsContainer">
-    
-    <div class="notification-card">
-      <h3>Profile Settings</h3>
-      <p>Update your personal info</p>
-      <input type="text" id="updateUsername" placeholder="Username" style="width:100%;padding:8px;margin-top:8px;border-radius:12px;border:none;background:rgba(255,255,255,0.1);color:#fff;">
-      <input type="text" id="updatePhone" placeholder="Phone Number" style="width:100%;padding:8px;margin-top:8px;border-radius:12px;border:none;background:rgba(255,255,255,0.1);color:#fff;">
-      <input type="date" id="updateDOB" style="width:100%;padding:8px;margin-top:8px;border-radius:12px;border:none;background:rgba(255,255,255,0.1);color:#fff;">
-      <select id="updateGender" style="width:100%;padding:8px;margin-top:8px;border-radius:12px;border:none;background:rgba(255,255,255,0.1);color:#fff;">
-        <option value="">Select Gender (Optional)</option>
-        <option value="male">Male</option>
-        <option value="female">Female</option>
-        <option value="other">Other</option>
-      </select>
-      <button id="updateProfileBtn" style="margin-top:12px;padding:10px 16px;background:#00ffaa;color:#0f0f2b;border:none;border-radius:16px;font-weight:600;cursor:pointer;">Update Profile</button>
-    </div>
-
-    <div class="notification-card" style="margin-top:16px;">
-      <h3>Password</h3>
-      <p>Change your password</p>
-      <input type="password" id="oldPassword" placeholder="Current Password" style="width:100%;padding:8px;margin-top:8px;border-radius:12px;border:none;background:rgba(255,255,255,0.1);color:#fff;">
-      <input type="password" id="newPassword" placeholder="New Password" style="width:100%;padding:8px;margin-top:8px;border-radius:12px;border:none;background:rgba(255,255,255,0.1);color:#fff;">
-      <button id="changePasswordBtn" style="margin-top:12px;padding:10px 16px;background:#00ffaa;color:#0f0f2b;border:none;border-radius:16px;font-weight:600;cursor:pointer;">Change Password</button>
-    </div>
-
-    <div class="notification-card" style="margin-top:16px;">
-      <h3>Notifications</h3>
-      <p>Toggle push notifications</p>
-      <label style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;">
-        <span>Email Notifications</span>
-        <input type="checkbox" id="emailNotif">
-      </label>
-      <label style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;">
-        <span>Push Notifications</span>
-        <input type="checkbox" id="pushNotif">
-      </label>
-    </div>
-
-  </div>
-</div>
 <!-- Bottom Navigation -->
 <div class="bottom-nav">
-  <button id="navPosts" class="active">
+  <button onclick="location.href='home.html'" class="active">
     <svg viewBox="0 0 24 24"><path d="M4 4h16v2H4zm0 4h16v2H4zm0 4h16v2H4zm0 4h16v2H4z"/></svg>
     Posts
   </button>
-  <button id="navFriends">
+  <button onclick="location.href='friends.html'">
     <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
     Friends
   </button>
-  <button id="navNotifications">
+  <button onclick="location.href='notifications.html'">
     <svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 1.99-.9 1.99-2H10c0 1.1.89 2 2 2zm6-6V10c0-3.07-1.63-5.64-4.5-6.32V3.5c0-.83-.67-1.5-1.5-1.5S10.5 2.67 10.5 3.5v.18C7.63 4.36 6 6.92 6 10v6l-2 2v1h16v-1l-2-2z"/></svg>
     Notifications
   </button>
-  <button id="navSettings">
+  <button onclick="location.href='settings.html'">
     <svg viewBox="0 0 24 24"><path d="M19.43 12.98c.04-.32.07-.65.07-.98s-.03-.66-.07-.98l2.11-1.65a.5.5 0 0 0 .11-.63l-2-3.46a.5.5 0 0 0-.61-.22l-2.49 1a6.959 6.959 0 0 0-1.7-.98l-.38-2.65A.5.5 0 0 0 14 2h-4a.5.5 0 0 0-.49.42l-.38 2.65c-.63.25-1.22.59-1.7.98l-2.49-1a.5.5 0 0 0-.61.22l-2 3.46c-.14.25-.08.57.11.63l2.11 1.65c-.04.32-.07.65-.07.98s.03.66.07.98L2.2 14.63a.5.5 0 0 0-.11.63l2 3.46c.14.25.44.34.61.22l2.49-1c.48.39 1.07.72 1.7.98l.38 2.65c.05.28.27.49.49.49h4c.28 0 .5-.21.5-.49l.38-2.65c.63-.25 1.22-.59 1.7-.98l2.49 1c.18.12.47.03.61-.22l2-3.46a.5.5 0 0 0-.11-.63l-2.11-1.65zM12 15.5c-1.93 0-3.5-1.57-3.5-3.5S10.07 8.5 12 8.5s3.5 1.57 3.5 3.5-1.57 3.5-3.5 3.5z"/></svg>
     Settings
   </button>
@@ -157,7 +76,7 @@ header button:hover{color:#00fff0;}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
-import { getFirestore, collection, addDoc, query, orderBy, onSnapshot } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
+import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, doc, getDoc } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
 
 /* Firebase Config */
 const firebaseConfig = {
@@ -181,24 +100,13 @@ onAuthStateChanged(auth,user=>{
   currentUser=user;
 });
 
-/* ---------- Tabs Switching ---------- */
-const tabs = ['Posts','Friends','Notifications','Settings'];
-tabs.forEach(tab=>{
-  document.getElementById('nav'+tab).addEventListener('click', ()=>{
-    tabs.forEach(t=>document.getElementById('tab'+t).classList.remove('active'));
-    document.getElementById('tab'+tab).classList.add('active');
-    tabs.forEach(t=>document.getElementById('nav'+t).classList.remove('active'));
-    document.getElementById('nav'+tab).classList.add('active');
-  });
-});
-
 /* ---------- Chat List ---------- */
 document.getElementById('chatListBtn').addEventListener('click', ()=>window.location.href='chatlist.html');
 
 /* ---------- Posting ---------- */
 document.getElementById('postBtn').addEventListener('click', async ()=>{
   const postText = document.getElementById('postInput').value.trim();
-  if(!postText) return;
+  if(!postText || !currentUser) return;
   await addDoc(collection(db,'posts'),{
     userId: currentUser.uid,
     message: postText,
@@ -209,84 +117,24 @@ document.getElementById('postBtn').addEventListener('click', async ()=>{
 
 /* ---------- Load Posts ---------- */
 const postsContainer = document.getElementById('postsContainer');
-const q = query(collection(db,'posts'), orderBy('timestamp','desc'));
-onSnapshot(q, snapshot=>{
+const postsQuery = query(collection(db,'posts'), orderBy('timestamp','desc'));
+onSnapshot(postsQuery, async snapshot=>{
   postsContainer.innerHTML='';
-  snapshot.forEach(docSnap=>{
+  if(snapshot.empty) postsContainer.innerHTML='<div class="post-card"><h3>No posts yet!</h3></div>';
+  for(const docSnap of snapshot.docs){
     const data = docSnap.data();
+    let username = data.userId;
+    try{
+      const userDoc = await getDoc(doc(db,'users',data.userId));
+      if(userDoc.exists()) username = userDoc.data().username || username;
+    }catch(e){}
     const div = document.createElement('div');
     div.className='post-card';
-    div.innerHTML = `<h3>${data.userId}</h3><p>${data.message}</p>`;
+    const time = data.timestamp ? new Date(data.timestamp.seconds*1000).toLocaleString() : '';
+    div.innerHTML=`<h3>${username}</h3><p>${data.message}</p><small>${time}</small>`;
     postsContainer.appendChild(div);
-  });
-});
-// Chat list navigation
-document.getElementById('chatListBtn').addEventListener('click', () => {
-  window.location.href = 'chatlist.html';
-});
-
-
-const chatNotifDot = document.getElementById('chatNotifDot');
-onSnapshot(collection(db, 'chatrooms'), snapshot => {
-  let unread = false;
-  snapshot.forEach(docSnap => {
-    const room = docSnap.data();
-    if(room.lastMessage && !room.read && room.userId !== currentUser.uid) unread = true;
-  });
-  chatNotifDot.style.display = unread ? 'block' : 'none';
-});
-
-import { updateDoc, doc, getDoc } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
-import { updatePassword, reauthenticateWithCredential, EmailAuthProvider } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
-
-// Load existing profile info
-async function loadProfile(){
-  const userDoc = await getDoc(doc(db,'users',currentUser.uid));
-  if(userDoc.exists()){
-    const data = userDoc.data();
-    document.getElementById('updateUsername').value = data.username || '';
-    document.getElementById('updatePhone').value = data.phone || '';
-    document.getElementById('updateDOB').value = data.dob || '';
-    document.getElementById('updateGender').value = data.gender || '';
-    document.getElementById('emailNotif').checked = data.emailNotif || false;
-    document.getElementById('pushNotif').checked = data.pushNotif || false;
-  }
-}
-loadProfile();
-
-// Update profile
-document.getElementById('updateProfileBtn').addEventListener('click', async ()=>{
-  const username = document.getElementById('updateUsername').value.trim();
-  const phone = document.getElementById('updatePhone').value.trim();
-  const dob = document.getElementById('updateDOB').value;
-  const gender = document.getElementById('updateGender').value;
-  const emailNotif = document.getElementById('emailNotif').checked;
-  const pushNotif = document.getElementById('pushNotif').checked;
-
-  await updateDoc(doc(db,'users',currentUser.uid),{
-    username, phone, dob, gender, emailNotif, pushNotif
-  });
-  alert('Profile updated successfully!');
-});
-
-// Change password
-document.getElementById('changePasswordBtn').addEventListener('click', async ()=>{
-  const oldPass = document.getElementById('oldPassword').value;
-  const newPass = document.getElementById('newPassword').value;
-  if(!oldPass || !newPass){ alert('Please fill both fields'); return; }
-
-  try{
-    const credential = EmailAuthProvider.credential(currentUser.email, oldPass);
-    await reauthenticateWithCredential(currentUser, credential);
-    await updatePassword(currentUser, newPass);
-    alert('Password changed successfully!');
-    document.getElementById('oldPassword').value='';
-    document.getElementById('newPassword').value='';
-  }catch(err){
-    alert('Error: '+err.message);
   }
 });
-
 </script>
 
 </body>
