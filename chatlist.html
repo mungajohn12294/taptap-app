@@ -3,85 +3,132 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TAPTAP – Chat List</title>
-
+<title>TAPTAP - Chat List</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
-body,html{
-  width:100%;height:100%;
-  background:linear-gradient(135deg,#0f0f2b,#1a1a4b);
-  color:white;overflow:hidden;
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg,#0f0f2b,#1a1a4b);
+    color: #fff;
 }
-
-/* HEADER */
-header{
-  display:flex;justify-content:space-between;align-items:center;
-  padding:16px;background:rgba(0,0,0,0.25);backdrop-filter:blur(10px);
+.header {
+    background: rgba(15,15,43,0.95);
+    padding: 16px;
+    text-align: center;
+    font-size: 22px;
+    font-weight: bold;
+    position: sticky;
+    top: 0;
+    backdrop-filter: blur(12px);
 }
-header h1{font-size:22px;color:#00aaff;font-weight:600;}
-header button{
-  background:none;border:none;cursor:pointer;
+.search-bar {
+    padding: 10px 16px;
+    background: rgba(255,255,255,0.1);
+    margin: 12px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
 }
-header svg:hover{opacity:0.7;}
-
-/* Container */
-.container{
-  height:calc(100% - 70px);
-  overflow-y:auto;padding:16px;
+.search-bar input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: #fff;
+    font-size: 16px;
+    outline: none;
 }
-
-/* User card */
-.userCard{
-  display:flex;align-items:center;
-  background:rgba(255,255,255,0.08);
-  padding:14px;border-radius:14px;margin-bottom:12px;
-  backdrop-filter:blur(10px);cursor:pointer;
-  transition:0.2s;
+.chat-container {
+    padding: 0 16px 100px 16px;
 }
-.userCard:hover{background:rgba(255,255,255,0.12);}
-
-.avatar{
-  width:50px;height:50px;border-radius:50%;
-  background:#00aaff;display:flex;align-items:center;justify-content:center;
-  font-size:20px;font-weight:700;color:#0f0f2b;margin-right:14px;
+.chat-item {
+    display: flex;
+    align-items: center;
+    background: rgba(255,255,255,0.05);
+    margin-bottom: 12px;
+    padding: 12px;
+    border-radius: 16px;
+    cursor: pointer;
+    transition: 0.2s;
+    position: relative;
 }
-
-.username{font-size:17px;font-weight:600;color:#00ffaa;}
-.subtitle{font-size:13px;color:#aaa;margin-top:2px;}
+.chat-item:hover {
+    background: rgba(255,255,255,0.1);
+}
+.chat-avatar {
+    width: 55px;
+    height: 55px;
+    border-radius: 50%;
+    margin-right: 12px;
+    border: 2px solid #00aaff;
+    object-fit: cover;
+}
+.chat-info h4 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+}
+.chat-info p {
+    margin: 2px 0 0 0;
+    font-size: 14px;
+    color: rgba(255,255,255,0.7);
+}
+.status {
+    font-size: 14px;
+}
+.online { color: #00ff7f; font-weight: bold; }
+.offline { color: #aaa; }
+.unread-badge {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: #00ffaa;
+    color: #0f0f2b;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: bold;
+}
+.fab-new-chat {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: #00ffaa;
+    color: #0f0f2b;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 32px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
 </style>
 </head>
 <body>
 
-<header>
-  <h1>Chat List</h1>
+<div class="header">Chat List</div>
 
-  <!-- Back to Home -->
-  <button onclick="window.location.href='home.html'">
-    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="#00ffaa" viewBox="0 0 24 24">
-      <path d="M15 18l-6-6 6-6"/>
-    </svg>
-  </button>
-</header>
-
-<div class="container" id="chatList">
-  <p>Loading chats...</p>
+<div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Search users...">
 </div>
 
-<script type="module">
-/* -----------------------------
-   FIREBASE IMPORTS
------------------------------ */
-import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
-import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
-import {
-  getFirestore, collection, getDocs, query, where
-} from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
+<div class="chat-container" id="chatList">
+    <p style="text-align:center;color:#777;">Loading users...</p>
+</div>
 
-/* -----------------------------
-   FIREBASE CONFIG
------------------------------ */
+<div class="fab-new-chat" id="newChatBtn">+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+import { getFirestore, collection, getDocs, doc, getDoc, query, orderBy, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+// 🔥 Your Firebase Conf
+  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
   apiKey: "AIzaSyB2mQNeygEwdWFCnHJnw9wlqHWKmXlfe38",
   authDomain: "taptap-377d9.firebaseapp.com",
@@ -94,73 +141,83 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
+const auth = getAuth();
+const db = getFirestore();
 
-/* -----------------------------
-   MAIN LOGIC
------------------------------ */
-let currentUser = null;
+let allUsers = [];
+let currentUserId = null;
 
-onAuthStateChanged(auth, async (user) => {
-  if (!user) return window.location.href = "index.html";
-  currentUser = user;
-
-  loadChatList();
+onAuthStateChanged(auth, async user => {
+    if (!user) { window.location.href='index.html'; return; }
+    currentUserId = user.uid;
+    await loadChatList();
 });
 
-/* -----------------------------
-   LOAD USERS YOU FOLLOW
------------------------------ */
 async function loadChatList() {
-  const chatListDiv = document.getElementById("chatList");
-  chatListDiv.innerHTML = "<p>Loading...</p>";
+    const chatListDiv = document.getElementById("chatList");
+    chatListDiv.innerHTML = "<p style='text-align:center;color:#777;'>Fetching users...</p>";
 
-  // Who you follow
-  const qFollow = query(
-    collection(db, "follows"),
-    where("follower", "==", currentUser.uid)
-  );
-  const followSnap = await getDocs(qFollow);
+    const usersSnap = await getDocs(collection(db,"users"));
+    allUsers = [];
+    chatListDiv.innerHTML = "";
 
-  if (followSnap.empty) {
-    chatListDiv.innerHTML = "<p>You are not following anyone yet.</p>";
-    return;
-  }
+    if (usersSnap.empty) {
+        chatListDiv.innerHTML = "<p style='text-align:center;color:#777;'>No users found.</p>";
+        return;
+    }
 
-  chatListDiv.innerHTML = "";
-
-  for (const fs of followSnap.docs) {
-    const targetId = fs.data().following;
-
-    // Fetch user info
-    const usersSnap = await getDocs(
-      query(collection(db, "users"), where("uid", "==", targetId))
-    );
-
-    usersSnap.forEach(u => {
-      const data = u.data();
-
-      const card = document.createElement("div");
-      card.className = "userCard";
-      card.onclick = () =>
-        window.location.href = `chatroom.html?uid=${targetId}`;
-
-      card.innerHTML = `
-        <div class="avatar">
-          ${data.username ? data.username.charAt(0).toUpperCase() : "U"}
-        </div>
-        <div>
-          <div class="username">${data.username || "Unknown User"}</div>
-          <div class="subtitle">Tap to chat</div>
-        </div>
-      `;
-
-      chatListDiv.appendChild(card);
+    usersSnap.forEach(doc => {
+        const u = doc.data();
+        if (!u.uid || u.uid === currentUserId) return; // skip self
+        allUsers.push(u);
     });
-  }
+
+    renderUsers(allUsers);
 }
 
+function renderUsers(users) {
+    const chatListDiv = document.getElementById("chatList");
+    chatListDiv.innerHTML = "";
+
+    users.forEach(user => {
+        let statusText = user.online ? 
+            `<span class="online">🟢 Online</span>` :
+            `<span class="offline">Last seen: ${user.lastSeen ? new Date(user.lastSeen.seconds * 1000).toLocaleString() : "Unknown"}</span>`;
+
+        chatListDiv.innerHTML += `
+            <div class="chat-item" data-uid="${user.uid}">
+                <img class="chat-avatar" src="${user.photo || 'default.png'}">
+                <div class="chat-info">
+                    <h4>${user.name || "Unknown User"}</h4>
+                    <p class="status">${statusText}</p>
+                </div>
+                <div class="unread-badge" id="unread-${user.uid}">0</div>
+            </div>
+        `;
+    });
+
+    // Add click listener to open chat
+    document.querySelectorAll('.chat-item').forEach(item => {
+        item.addEventListener('click', e => {
+            const uid = item.getAttribute('data-uid');
+            window.location.href = `chatroom.html?uid=${uid}`;
+        });
+    });
+}
+
+// Search bar filter
+document.getElementById("searchInput").addEventListener('input', e => {
+    const searchText = e.target.value.toLowerCase();
+    const filtered = allUsers.filter(u => u.name.toLowerCase().includes(searchText));
+    renderUsers(filtered);
+});
+
+// Floating new chat button
+document.getElementById("newChatBtn").addEventListener('click', () => {
+    alert("Feature to create a new chat will be implemented here.");
+});
+
+// TODO: Add real-time unread count, last message preview, typing indicator
 </script>
 
 </body>
